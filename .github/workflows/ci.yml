@@ -1,0 +1,30 @@
+# The style of the Python, then everything that needs no emulator (tests/run_all.py). The emulator
+# suites (tests/run_all.py --x64sc) need the x64sc from tools/setup.sh and run locally:
+# docs/testing.md.
+name: ci
+on: [push, pull_request]
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/ruff-action@v3
+        with:
+          version: '0.17.8'
+      - run: ruff format --check .
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q 64tass cc65
+          pip install py65
+      - run: python3 tests/run_all.py
+      - name: The output of what failed
+        if: failure()
+        run: tail -n 60 build/test-logs/*.log

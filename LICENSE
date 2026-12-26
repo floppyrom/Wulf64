@@ -1,0 +1,40 @@
+License
+-------
+When using this software or a derivative of it in your own works, please give
+appropriate credit, e.g. "Wulf64" in the production's notes, readme, info
+file or directory, contained in the official release archive or disk images.
+
+Copyright 2026 Mihai Barbat
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice in
+an appropriate form, e.g. "Wulf64" displayed in the production itself
+and/or in the accompanying documentation contained in the official release
+archive or disk images.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+may be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Parts of Wulf64 are transcribed or adapted from Krill's Loader (see the
+source headers) and remain Copyright 2022 Gunnar Ruthenberg under his license
+in third_party/krill_loader/LICENSE.txt: "Loader by Krill".
+
+The decruncher in src/c64/ldr.s is a port of TSCrunch's (Copyright Antonio
+Savona 2022), under the Apache License 2.0 in third_party/tscrunch/LICENSE.

@@ -1,0 +1,251 @@
+# The cases of sweep.py: units x bytes | what it tests | settings of run.py (its docstring).
+# "!" is a negative control: the run must complete and show wrong bytes, or a wrong time where TMIN
+# or BALANCE is set.
+
+# wf_job while a frame runs (tests/api/host.s, BUSY_JOB)
+    4 x 64  | active job, waiting for lockstep results | BUSY_JOB=1 ROUNDS=2
+    4 x 64  | active job, partial lockstep gather | BUSY_JOB=1 ROUNDS=2 TYPES=1581 RX_LIMIT=7
+    4 x 64  | active job, free mode, mixed drives | BUSY_JOB=1 ROUNDS=2 TYPES=1541,1581,1571,1570 MODE=1
+
+# 1541s
+    1 x 1   | 1 node, 1 x 1 | NINST=1
+    4 x 1   | 4 nodes, 4 x 1 |
+    1 x 255 | 1 node, 1 x 255 | NINST=1
+    2 x 64  | 2 nodes, 2 x 64 | NINST=2
+    3 x 64  | 3 nodes, 3 x 64 | NINST=3
+    4 x 64  | 4 nodes, 4 x 64 |
+    4 x 127 | 4 nodes, 4 x 127 |
+    4 x 128 | 4 nodes, 4 x 128 |
+    4 x 255 | 4 nodes, 4 x 255 |
+    3 x 100 | devices 9-11, 3 x 100 | FIRST=9 NINST=3
+    3 x 64  | 4 nodes, 3 units: one sits out |
+   10 x 1   | 3 nodes, 10 x 1, uneven split | NINST=3
+    8 x 100 | 2 nodes, 8 x 100, two passes | NINST=2
+   40 x 25  | 1 node, 40 x 25 linear, four passes | NINST=1
+   40 x 25  | 4 nodes, 40 x 25 columns (screen) | LAYOUT=1
+   40 x 25  | 1 node, 40 x 25 columns, five passes | LAYOUT=1 NINST=1
+   10 x 25  | 3 nodes, 10 x 25 table | LAYOUT=2 NINST=3
+    8 x 50  | 4 nodes, 8 x 50, computing 6,400 cycles per unit | DELAY=5
+    4 x 64  | IRQ load, 4 x 64 | IRQ=1
+   40 x 25  | IRQ load, 40 x 25 columns | IRQ=1 LAYOUT=1
+    4 x 64  | followers 2 cycles late, 4 x 64 | SLOWF=2
+!   4 x 64  | followers 4 cycles late, 4 x 64 | SLOWF=4
+  255 x 255 | 1 node, 255 x 255: plan too long | NINST=1 EXPECT=joberr
+
+# 1581s
+    1 x 1   | 1581, 1 x 1 | TYPES=1581 NINST=1
+    1 x 255 | 1581, 1 x 255 | TYPES=1581 NINST=1
+   40 x 25  | 1581, 40 x 25 linear, one pass of four blocks | TYPES=1581 NINST=1
+   40 x 25  | 1581, 40 x 25 columns | TYPES=1581 NINST=1 LAYOUT=1
+    8 x 255 | 1581, 8 x 255, two passes | TYPES=1581 NINST=1
+    4 x 255 | four 1581s, 4 x 255 | TYPES=1581
+   40 x 25  | four 1581s, 40 x 25 columns | TYPES=1581 LAYOUT=1
+   10 x 25  | four 1581s, 10 x 25 table | TYPES=1581 LAYOUT=2
+
+# WF_T_EOR
+    1 x 1   | eor, 1581, 1 x 1 | TYPES=1581 TIMING=4 NINST=1
+    1 x 255 | eor, 1581, 1 x 255: two runs | TYPES=1581 TIMING=4 NINST=1
+    4 x 255 | eor, four 1581s, 4 x 255 | TYPES=1581 TIMING=4
+    4 x 3   | eor, four 1581s, 4 x 1, 2, 3, 5 ... | TYPES=1581 TIMING=4
+   16 x 13  | eor, four 1581s, 16 x 13 | TYPES=1581 TIMING=4
+    2 x 127 | eor, two 1581s, 2 x 127 | TYPES=1581 TIMING=4 NINST=2
+    8 x 255 | eor, 1581, 8 x 255, two passes (xq) | TYPES=1581 TIMING=4 NINST=1
+   40 x 25  | eor, four 1581s, 40 x 25 columns (xq) | TYPES=1581 TIMING=4 LAYOUT=1
+   12 x 21  | eor, four 1581s, computing, 12 x 21 | TYPES=1581 TIMING=4 DELAY=5
+
+# WF_JF_Q1 and WF_JF_Q1L: blocks that leave the kernel its memory
+    4 x 128 | q1, 1581, 4 x 128: a pass per block | TYPES=1581 NINST=1 Q1=1
+!   4 x 128 | q1 off, the kernel checks $0400: must corrupt | TYPES=1581 NINST=1 Q1=2
+   40 x 25  | q1, four 1581s, 40 x 25 | TYPES=1581 Q1=1
+   12 x 100 | q1, mix 1541/1581, 12 x 100 | TYPES=1541,1581,1541,1581 Q1=1
+    4 x 128 | q1 and eor, four 1581s, 4 x 128 | TYPES=1581 TIMING=4 Q1=1
+    4 x 200 | q1l, 1581, 4 x 200: blocks past $0380 | TYPES=1581 NINST=1 Q1=3
+
+# background work in the waits (WF_JF_IDLE)
+    4 x 64  | idle, four 1581s, 4 x 64, 16 frames | TYPES=1581 IDLE=1 ROUNDS=16
+    4 x 255 | idle, 1581, 4 x 255: four passes | TYPES=1581 NINST=1 IDLE=1 ROUNDS=8
+    4 x 255 | idle and eor, four 1581s, 4 x 255 | TYPES=1581 TIMING=4 IDLE=1 ROUNDS=8
+   40 x 25  | idle and q1, four 1581s, 40 x 25 | TYPES=1581 IDLE=1 Q1=1 ROUNDS=8
+   12 x 21  | idle, computing, 12 x 21 | TYPES=1581 IDLE=1 DELAY=5 ROUNDS=8
+    4 x 64  | idle on a mix, 1541/1581/1541/1581 | TYPES=1541,1581,1541,1581 IDLE=1 ROUNDS=6 WAITF=12
+    4 x 64  | idle, 1541/1581/1571/1570: a 1571 after a 1581 | TYPES=1541,1581,1571,1570 IDLE=1 ROUNDS=6 WAITF=12
+    4 x 64  | idle on a mix, asked at once | TYPES=1541,1581,1571,1570 IDLE=1 ROUNDS=4
+    4 x 64  | idle, four 1541s, 4 x 64, a wait before the gather | TYPES=1541 IDLE=1 ROUNDS=6 WAITF=12
+    4 x 64  | idle, four 1571s, 4 x 64, a wait before the gather | TYPES=1571 IDLE=1 ROUNDS=6 WAITF=6
+    3 x 64  | idle, 1541/1571/1570/1541, 3 x 64: a node without units | TYPES=1541,1571,1570,1541 IDLE=1 ROUNDS=6 WAITF=12
+    4 x 64  | idle, four 1541s, asked at once | TYPES=1541 IDLE=1 ROUNDS=4
+    4 x 64  | idle, four 1541s, a wait before the next command | TYPES=1541 IDLE=1 ROUNDS=6 WAITC=12
+    3 x 64  | idle, 1541/1571/1570/1541, both waits | TYPES=1541,1571,1570,1541 IDLE=1 ROUNDS=6 WAITC=12 WAITF=6
+    4 x 64  | idle on a mix, both waits (1581s: before the gather) | TYPES=1541,1581,1571,1570 IDLE=1 ROUNDS=4 WAITC=12 WAITF=6
+    4 x 255 | idle, one 1541, four passes | TYPES=1541 NINST=1 IDLE=1 ROUNDS=4 WAITF=12
+    8 x 255 | idle, four 1541s, two passes | TYPES=1541 IDLE=1 ROUNDS=4 WAITF=12
+    8 x 200 | idle on a mix, passes, measured | TYPES=1541,1581,1571,1570 IDLE=1 MEASURED=1 ROUNDS=6 WAITF=12
+    8 x 100 | idle, 1581, q1, passes from inside k_frame | TYPES=1581 NINST=1 IDLE=1 Q1=1 ROUNDS=4 WAITF=6
+   16 x 100 | idle, 1581s, q1, put, passes | TYPES=1581 IDLE=1 Q1=1 PUT=1 ROUNDS=4 WAITF=6
+    8 x 64  | idle, 1541s, measured (the background left out of the time) | TYPES=1541 IDLE=1 MEASURED=1 ROUNDS=6 WAITF=12
+    4 x 64  | idle, four 1571s, no polls: the pulse interrupts the task | TYPES=1571 IDLE=1 IPOLL=0 ROUNDS=6 WAITF=6
+    8 x 255 | idle, 1570/1571/1571/1570, no polls, both waits, passes | TYPES=1570,1571,1571,1570 IDLE=1 IPOLL=0 ROUNDS=4 WAITC=12 WAITF=6
+    8 x 64  | idle, 1571s, times | TYPES=1571 IDLE=1 TIMES=1 ROUNDS=4 WAITF=6
+
+# WF_JF_ATOMIC: no interrupt inside a block
+!   4 x 100 | eor, a VIC bank switching IRQ: must corrupt | TYPES=1581 TIMING=4 IRQ=1
+    4 x 100 | atomic, eor, the same IRQ: exact (none inside a block) | TYPES=1581 TIMING=4 IRQ=1 ATOMIC=1
+   40 x 25  | atomic, four 1581s, 40 x 25 | TYPES=1581 ATOMIC=1
+    4 x 64  | atomic, every type 1541/1571/1581/1570, 4 x 64 | TYPES=1541,1581,1571,1570 ATOMIC=1
+    4 x 64  | atomic and idle, four 1581s, 4 x 64 | TYPES=1581 ATOMIC=1 IDLE=1 ROUNDS=8
+
+# wf_gate, wf_blkmax, wf_gwait
+    4 x 64  | idle, pauses before blocks (wf_gate), 4 x 64 | TYPES=1581 IDLE=1 ROUNDS=8 GATE=200
+    4 x 255 | idle, eor, atomic, IRQ, pauses, 4 x 255 | TYPES=1581 TIMING=4 IDLE=1 ROUNDS=8 GATE=150 IRQ=1 ATOMIC=1
+   40 x 25  | idle, q1, pauses, 40 x 25 | TYPES=1581 IDLE=1 Q1=1 ROUNDS=8 GATE=60
+    4 x 64  | pauses before blocks, no idle, 4 x 64 | TYPES=1581 GATE=100
+   16 x 16  | wf_blkmax 40, four 1581s, 16 x 16: two blocks a node | TYPES=1581 BLKMAX=40
+    8 x 64  | wf_gwait: raster windows, idle, 8 x 64 | TYPES=1581 IDLE=1 GWAIT=1 ROUNDS=6
+    8 x 64  | wf_gwait: windows and the timer, eor, blkmax 64 | TYPES=1581 TIMING=4 IDLE=1 GWAIT=2 BLKMAX=64 ROUNDS=6
+    4 x 64  | wf_gwait on four 1541s | TYPES=1541 GWAIT=2 ROUNDS=4
+    4 x 64  | wf_blkmax below a unit: one unit a block | TYPES=1581 BLKMAX=10
+    8 x 25  | wf_blkmax 100, four 1541s, 8 x 25: passes | TYPES=1541 BLKMAX=100
+    8 x 24  | wf_blkmax 20, idle, eor, 8 x 24 | TYPES=1581 TIMING=4 BLKMAX=20 IDLE=1 ROUNDS=6
+
+# WF_JF_VARLEN
+    4 x 64  | varlen, eor, four 1581s, 4 x 64: a length, then that many bytes | TYPES=1581 TIMING=4 VARLEN=1 ROUNDS=8
+    4 x 255 | varlen, eor, 4 x 255: blocks across a page | TYPES=1581 TIMING=4 VARLEN=1 ROUNDS=8
+    2 x 100 | varlen, two 1581s, 2 x 100 | TYPES=1581 TIMING=4 NINST=2 VARLEN=1 ROUNDS=8
+    4 x 128 | varlen, idle and q1, 4 x 128 | TYPES=1581 TIMING=4 VARLEN=1 IDLE=1 Q1=1 ROUNDS=8
+    4 x 255 | varlen, idle, q1 and q1l, 4 x 255 | TYPES=1581 TIMING=4 VARLEN=1 IDLE=1 Q1=3 ROUNDS=8
+    4 x 255 | varlen, idle, atomic, IRQ, pauses, 4 x 255 | TYPES=1581 TIMING=4 VARLEN=1 IDLE=1 IRQ=1 ATOMIC=1 GATE=150 ROUNDS=8
+
+# the marker of a node without a block
+    3 x 64  | marker: idle, four 1581s, 3 x 64, a node without a block skips the count | TYPES=1581 IDLE=1 ROUNDS=8
+    3 x 255 | marker: idle, 3 x 255, IRQ load | TYPES=1581 IDLE=1 IRQ=1 ROUNDS=8
+    3 x 255 | marker: idle, 3 x 255, a 6,400-cycle IRQ inside blocks | TYPES=1581 IDLE=1 IRQ=2 ROUNDS=8
+    3 x 255 | marker: varlen, idle, eor, 3 x 255, the long IRQ, no atomic | TYPES=1581 TIMING=4 VARLEN=1 IDLE=1 IRQ=2 ROUNDS=8
+    3 x 64  | marker: idle, 3 x 64, pauses before blocks | TYPES=1581 IDLE=1 GATE=200 ROUNDS=8
+    4 x 64  | marker: idle, roles, 4 x 64 | TYPES=1581 IDLE=1 ROLES=1 ROUNDS=8
+    3 x 64  | marker: idle, eor, varlen, 3 x 64 | TYPES=1581 TIMING=4 IDLE=1 VARLEN=1 ROUNDS=8
+
+# WF_JF_VARLEN with the other timings and drives
+    4 x 64  | varlen, four 1581s, fast, 4 x 64 | TYPES=1581 VARLEN=1 ROUNDS=8
+    4 x 64  | varlen, four 1581s, normal, 4 x 64 | TYPES=1581 VARLEN=1 TIMING=2 ROUNDS=8
+    4 x 64  | varlen, four 1541s, 4 x 64 | TYPES=1541 VARLEN=1 ROUNDS=8
+    4 x 255 | varlen, four 1541s, 4 x 255 | TYPES=1541 VARLEN=1 ROUNDS=8
+    4 x 64  | varlen, four 1541s, safe, 4 x 64 | TYPES=1541 VARLEN=1 TIMING=3 ROUNDS=8
+    4 x 64  | varlen, four 1541s, idle, 4 x 64 | TYPES=1541 VARLEN=1 IDLE=1 ROUNDS=8
+    4 x 255 | varlen, four 1571s, idle, 4 x 255 | TYPES=1571 VARLEN=1 IDLE=1 ROUNDS=8
+    4 x 255 | varlen, 1541/1581/1571/1570, 4 x 255 | TYPES=1541,1581,1571,1570 VARLEN=1 ROUNDS=8
+    3 x 255 | varlen, 1541/1571/1581, idle, 3 x 255 | NINST=3 TYPES=1541,1571,1581 VARLEN=1 IDLE=1 ROUNDS=8
+    4 x 255 | varlen, 1541/1571/1570/1541, IRQ, atomic, pauses, 4 x 255 | TYPES=1541,1571,1570,1541 VARLEN=1 IRQ=1 ATOMIC=1 GATE=150 ROUNDS=8
+    2 x 100 | varlen, 1541 and 1581, 2 x 100 | NINST=2 TYPES=1541,1581 VARLEN=1 ROUNDS=8
+    4 x 64  | varlen, four 1541s, wf_rxlimit 7: blocks whole | TYPES=1541 VARLEN=1 RX_LIMIT=7 ROUNDS=4
+    4 x 64  | varlen, eor, wf_rxlimit 7, pauses: blocks whole | TYPES=1581 TIMING=4 VARLEN=1 RX_LIMIT=7 SERVICE_PAUSE=1 ROUNDS=4
+    4 x 64  | varlen, measured (no cached plan): refused | TYPES=1541 VARLEN=1 MEASURED=1 EXPECT=joberr
+
+# the bus key
+    4 x 64  | bus key, eor, four 1581s, 4 x 64 | TYPES=1581 TIMING=4 BKEY=1 ROUNDS=8
+    4 x 255 | bus key, varlen, eor, 4 x 255 | TYPES=1581 TIMING=4 BKEY=1 VARLEN=1 ROUNDS=8
+    4 x 255 | bus key, varlen, idle, q1 and q1l, 4 x 255 | TYPES=1581 TIMING=4 BKEY=1 VARLEN=1 IDLE=1 Q1=3 ROUNDS=8
+    3 x 255 | bus key, marker: varlen, idle, 3 x 255 | TYPES=1581 TIMING=4 BKEY=1 VARLEN=1 IDLE=1 ROUNDS=8
+    4 x 64  | bus key, then another VIC bank: the eor of the rest | TYPES=1581 TIMING=4 BKEY=3 ROUNDS=8
+    4 x 64  | bus key asked, normal timing: none, exact | TYPES=1581 BKEY=2 ROUNDS=8
+
+# the marker on CIA 2 timer B
+    3 x 64  | marker on CIA 2 timer B: idle, eor, 3 x 64 | TYPES=1581 TIMING=4 IDLE=1 MTIMER=1 ROUNDS=8
+
+# unrolled receive loops (include/wfxloop.inc)
+    4 x 64  | unrolled loops (wfxloop.inc), eor, 4 x 64 | TYPES=1581 TIMING=4 XLOOP=1 ROUNDS=8
+    4 x 64  | unrolled loops, varlen, 4 x 64 | TYPES=1581 TIMING=4 XLOOP=1 VARLEN=1 ROUNDS=8
+    4 x 64  | unrolled loops, varlen, bus key, 4 x 64 | TYPES=1581 TIMING=4 XLOOP=1 VARLEN=1 BKEY=1 ROUNDS=8
+    4 x 64  | unrolled loops, bus key, then another VIC bank | TYPES=1581 TIMING=4 XLOOP=1 BKEY=3 ROUNDS=8
+    3 x 64  | unrolled loops, marker: varlen, idle, 3 x 64 | TYPES=1581 TIMING=4 XLOOP=1 VARLEN=1 IDLE=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, four 1571s, 4 x 64 | TYPES=1571 XLOOP=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, four 1571s, zero page lax, 4 x 64 | TYPES=1571 XLOOP=1 XLZP=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, 1571s, varlen, 4 x 64 | TYPES=1571 XLOOP=1 VARLEN=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, 1570/1581/1571/1581, 4 x 64 | TYPES=1570,1581,1571,1581 XLOOP=1 XLZP=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, 1581s fast, varlen, idle, IRQ, atomic | TYPES=1581 TIMING=1 XLOOP=1 VARLEN=1 IDLE=1 IRQ=1 ATOMIC=1 ROUNDS=8
+    2 x 100 | unrolled loops, two 1581s, varlen, bus key, 2 x 100 | TYPES=1581 TIMING=4 NINST=2 XLOOP=1 VARLEN=1 BKEY=1 ROUNDS=8
+    4 x 64  | unrolled loops, right-aligned (XL_RIGHT), varlen, 4 x 64 | TYPES=1581 TIMING=4 XLOOP=1 VARLEN=1 XRIGHT=1 ROUNDS=8
+    4 x 64  | unrolled loops, right-aligned, bus key, XL_TW, eor kind only, section | TYPES=1581 TIMING=4 XLOOP=1 VARLEN=1 XRIGHT=1 BKEY=1 XTW=1 XSEC=1 ROUNDS=8
+    2 x 100 | unrolled loops, two 1581s, right-aligned, XL_TW, 2 x 100 | TYPES=1581 TIMING=4 NINST=2 XLOOP=1 VARLEN=1 XRIGHT=1 XTW=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, 1571s, right-aligned, XL_TW, 4 x 64 | TYPES=1571 XLOOP=1 VARLEN=1 XRIGHT=1 XTW=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, 1581s fast, right-aligned, idle, IRQ, atomic | TYPES=1581 TIMING=1 XLOOP=1 VARLEN=1 XRIGHT=1 IDLE=1 IRQ=1 ATOMIC=1 ROUNDS=8
+    4 x 64  | unrolled loops, XL_MAP, varlen, 4 x 64 | TYPES=1581 TIMING=4 XLOOP=1 VARLEN=1 XMAP=1 ROUNDS=8
+    4 x 64  | unrolled loops, XL_MAP, right-aligned, bus key, idle, long IRQ, 4 x 64 | TYPES=1581 TIMING=4 XLOOP=1 VARLEN=1 XMAP=1 XRIGHT=1 BKEY=1 IDLE=1 IRQ=2 ROUNDS=8
+    4 x 64  | unrolled fast loops, four 1571s, XL_MAP, right-aligned, 4 x 64 | TYPES=1571 XLOOP=1 VARLEN=1 XMAP=1 XRIGHT=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, 1570/1581/1571/1581, XL_MAP, 4 x 64 | TYPES=1570,1581,1571,1581 XLOOP=1 VARLEN=1 XMAP=1 ROUNDS=8
+    4 x 64  | unrolled fast loops, 1581s fast, XL_MAP, right-aligned, idle, IRQ, atomic | TYPES=1581 TIMING=1 XLOOP=1 VARLEN=1 XMAP=1 XRIGHT=1 IDLE=1 IRQ=1 ATOMIC=1 ROUNDS=8
+
+# again on CIA 2 timer B
+    3 x 255 | marker on CIA 2 timer B: varlen, idle, 3 x 255, IRQ 2 | TYPES=1581 TIMING=4 IDLE=1 VARLEN=1 IRQ=2 MTIMER=1 ROUNDS=8
+
+# 1541s and 1581s together
+    4 x 64  | eor forced on a mix: normal | TYPES=1541,1581,1541,1581 TIMING=4
+    4 x 64  | mix 1541/1581, 4 x 64 | TYPES=1541,1581,1541,1581
+    6 x 1   | mix 1541/1581, 6 x 1, uneven split | TYPES=1541,1581,1541,1581
+   40 x 25  | mix 1541/1581, 40 x 25 columns | TYPES=1541,1581,1541,1581 LAYOUT=1
+   12 x 100 | mix 1541/1581, 12 x 100, several passes | TYPES=1541,1581,1541,1581
+   12 x 50  | mix 1541/1581, 12 x 50, computing | TYPES=1541,1581,1541,1581 DELAY=5
+   40 x 25  | mix 1541/1581, IRQ load, 40 x 25 columns | TYPES=1541,1581,1541,1581 IRQ=1 LAYOUT=1
+    3 x 100 | mix 1581/1541/1581 on devices 9-11, 3 x 100 | FIRST=9 NINST=3 TYPES=1581,1541,1581
+
+# 1571s and 1570s, and every type together
+    1 x 1   | 1571, 1 x 1 | TYPES=1571 NINST=1
+   40 x 25  | 1571, 40 x 25 linear, four passes | TYPES=1571 NINST=1
+    4 x 64  | four 1571s, 4 x 64 | TYPES=1571
+   40 x 25  | four 1571s, 40 x 25 columns | TYPES=1571 LAYOUT=1
+    2 x 64  | two 1570s, 2 x 64 | NINST=2 TYPES=1570
+    2 x 100 | 1541-II and 1571, 2 x 100 | NINST=2 TYPES=1541-II,1571
+    4 x 64  | every type 1541/1571/1581/1570, 4 x 64 | TYPES=1541,1571,1581,1570
+   40 x 25  | every type, 40 x 25 columns | TYPES=1541,1571,1581,1570 LAYOUT=1
+   12 x 100 | every type, 12 x 100, several passes | TYPES=1541,1571,1581,1570
+   10 x 25  | every type, 10 x 25 table, computing | TYPES=1541,1571,1581,1570 LAYOUT=2 DELAY=5
+   40 x 25  | every type, IRQ load, 40 x 25 columns | TYPES=1541,1571,1581,1570 IRQ=1 LAYOUT=1
+    4 x 64  | 1571 followers 6 cycles late, 4 x 64 | TYPES=1571 SLOWF71=6
+!   4 x 64  | 1571 followers 8 cycles late, 4 x 64 | TYPES=1571 SLOWF71=8
+    4 x 16  | 1571 times past 65,536 cycles: runs of 39 ms | TYPES=1571 TIMES=1 DELAY=60 TMIN=36000 ROUNDS=2
+    4 x 16  | 1570 times: runs of 131 ms | TYPES=1570 TIMES=1 DELAY=200 TMIN=120000 ROUNDS=2
+   16 x 8   | measured, 1571/1581/1571/1581, runs of 39 ms, balanced | TYPES=1571,1581,1571,1581 MEASURED=1 DELAY=60 BALANCE=15 ROUNDS=6
+!   4 x 16  | 1541 times past 65,536 cycles: counted short | TYPES=1541 TIMES=1 DELAY=60 TMIN=36000 ROUNDS=2
+    4 x 64  | 1571 followers 6 cycles late, normal, 4 x 64 | TYPES=1571 SLOWF71=6 TIMING=2
+    4 x 255 | four 1571s, eor forced: fast, 4 x 255 | TYPES=1571 TIMING=4
+    4 x 255 | 1570/1581/1571/1581, auto: fast, 4 x 255 | TYPES=1570,1581,1571,1581
+
+# WF_INTERLEAVED
+   40 x 25  | interleaved, 40 x 25 linear | ASSIGN=1
+   40 x 25  | interleaved, 40 x 25 columns | ASSIGN=1 LAYOUT=1
+   40 x 25  | interleaved, chunks of 3, 40 x 25 | ASSIGN=1 CHUNK=3
+  255 x 1   | interleaved, 255 units: a last run past unit 248 | ASSIGN=1 CHUNK=2 TYPES=1581
+   10 x 25  | interleaved, 3 nodes, 10 x 25 table | ASSIGN=1 LAYOUT=2 NINST=3
+   40 x 25  | interleaved, every type, 40 x 25 columns | ASSIGN=1 TYPES=1541,1571,1581,1570 LAYOUT=1
+
+# reported times, and balance: unit u computes for u * SLOPE * 80 drive cycles
+  254 x 1   | times, 254 x 1: the time across two blocks | TIMES=1 NINST=1
+   85 x 3   | times, 85 x 3: the time in a block of its own | TIMES=1 NINST=1
+!  40 x 4   | uneven cost, ranges: the control, over 10% | SLOPE=2 BALANCE=10 TIMES=1
+   40 x 4   | uneven cost, interleaved: within 10% | SLOPE=2 BALANCE=10 ASSIGN=1 TIMES=1
+   40 x 4   | uneven cost, mix interleaved: within 10% | SLOPE=2 BALANCE=10 ASSIGN=1 TYPES=1541,1581,1541,1581 TIMES=1
+   40 x 4   | uneven cost, ranges measured, 8 frames: within 10% | SLOPE=2 BALANCE=10 MEASURED=1 ROUNDS=8
+
+# free mode
+   40 x 25  | free mode, 4 x 1581, 40 x 25 | MODE=1 TYPES=1581
+   40 x 25  | free mode, columns | MODE=1 TYPES=1581 LAYOUT=1
+   40 x 8   | free mode, table | MODE=1 TYPES=1581 LAYOUT=2
+    1 x 255 | free mode, 1 node, 1 x 255 | MODE=1 TYPES=1581 NINST=1
+  255 x 1   | free mode, 3 nodes, 255 x 1 | MODE=1 TYPES=1581 NINST=3
+   40 x 4   | free mode, uneven cost | MODE=1 TYPES=1581 SLOPE=2
+   40 x 25  | free mode, IRQ | MODE=1 TYPES=1581 IRQ=1
+   40 x 25  | free mode, 4 x 1541 | MODE=1
+   40 x 25  | free mode, 1541/1581/1571/1570 | MODE=1 TYPES=1541,1581,1571,1570
+   40 x 25  | free mode, mix, columns, IRQ | MODE=1 TYPES=1541,1581,1571,1570 LAYOUT=1 IRQ=1
+   40 x 8   | free mode, mix, table | MODE=1 TYPES=1541,1581,1571,1570 LAYOUT=2
+   40 x 25  | free mode, then lockstep: 1541 core back | MODE=1 SWITCH=1 ROUNDS=4
+   40 x 25  | lockstep, then free mode, mix | SWITCH=1 ROUNDS=4 TYPES=1541,1581,1571,1570
+
+# wf_stats (feature stats), against the program's own timing of each frame
+    4 x 64  | stats | STATS=1
+    4 x 64  | stats, slow kernels: waits | STATS=1 DELAY=30 WAITS=1
+    4 x 64  | stats, wf_rxlimit 7 | STATS=1 RX_LIMIT=7
+    4 x 64  | stats, background work | STATS=1 IDLE=1
+    4 x 64  | stats, free mode | STATS=1 MODE=1
+   40 x 25  | stats, 1541/1581/1571/1570, columns | STATS=1 TYPES=1541,1581,1571,1570 LAYOUT=1
+    4 x 64  | stats, one 1541 | STATS=1 TYPES=1541 NINST=1 DELAY=10 WAITS=1
+    4 x 64  | stats, not built in: refused | STATS=2

@@ -1,0 +1,23 @@
+# The style of the repository's Python, checked in .github/workflows/ci.yml:
+#     ruff check . && ruff format --check .
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["build", "dist", "third_party", ".tools"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = [
+    "E402", # the scripts put their folders on sys.path before they import from them
+    "E501", # the formatter keeps the lines short; what is left is text
+    "E741", # l and I are lengths and lists here, by the names the assembler code uses
+    "B007", # an unused loop variable names a field of a record
+    "B023", # the functions made in a loop are called in the same turn
+    "B905", # zip() of unequal lengths is used on purpose, for a table and its successors
+]
+
+[tool.ruff.lint.isort]
+known-third-party = ["build"] # tools/build.py, not the folder build/
